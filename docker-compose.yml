@@ -1,0 +1,22 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: jobbie-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobbie}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobbie_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-jobbie}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - jobbie_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobbie} -d ${POSTGRES_DB:-jobbie}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  jobbie_pgdata:
