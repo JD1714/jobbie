@@ -5,8 +5,9 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Resolve the repository root .env file so commands work from either root or backend/
-ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+# Resolve repository root so commands work from either repo root or backend/
+REPO_ROOT = Path(__file__).resolve().parents[3]
+ROOT_ENV_FILE = REPO_ROOT / ".env"
 
 
 class Settings(BaseSettings):
@@ -17,6 +18,13 @@ class Settings(BaseSettings):
     app_debug: bool = True
 
     database_url: str = "postgresql+psycopg://jobbie:jobbie_dev_password@localhost:5432/jobbie"
+
+    # Data paths
+    data_dir: Path = REPO_ROOT / "data"
+
+    # Optional external job API credentials (JSearch via RapidAPI)
+    jsearch_api_key: str | None = None
+    jsearch_api_host: str = "jsearch.p.rapidapi.com"
 
     model_config = SettingsConfigDict(
         env_file=str(ROOT_ENV_FILE),
