@@ -6,6 +6,7 @@ from fastapi import Depends, FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.v1.etl import router as etl_router
 from app.api.v1.ingestion import router as ingestion_router
 from app.core.config import get_settings
 from app.core.database import get_db
@@ -14,10 +15,11 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    version="0.2.0",
+    version="0.3.0",
     debug=settings.app_debug,
 )
 app.include_router(ingestion_router)
+app.include_router(etl_router)
 
 
 @app.get("/health", tags=["system"])
